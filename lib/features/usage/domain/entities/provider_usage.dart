@@ -26,6 +26,9 @@ enum UsageConnectionIssue {
   unavailable,
 }
 
+/// Where a provider's usage was read from, when it has more than one way.
+enum UsageSource { desktopApp, ide, commandLine }
+
 class UsageLimit {
   const UsageLimit({
     required this.type,
@@ -60,6 +63,7 @@ class ProviderUsage {
     required this.fetchedAt,
     this.isStale = false,
     this.connectionIssue,
+    this.source,
   });
 
   final UsageProvider provider;
@@ -69,6 +73,10 @@ class ProviderUsage {
   final DateTime fetchedAt;
   final bool isStale;
   final UsageConnectionIssue? connectionIssue;
+
+  /// Set only by providers with several sources, so the card can say which
+  /// one answered.
+  final UsageSource? source;
 
   int? remainingFor(UsageLimitType type) {
     for (final limit in limits) {
