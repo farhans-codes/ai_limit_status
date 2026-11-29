@@ -229,11 +229,19 @@ jobs:
                 {text: "📝 What changed", url: $notes}
               ]]}
             }' |
-          curl --silent --show-error --fail --max-time 20 \
-            --output /dev/null \
+          curl --silent --show-error --max-time 20 \
+            --output telegram-response.json \
+            --write-out '%{http_code}' \
             --header "Content-Type: application/json" \
             --data @- \
-            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage"
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            > telegram-status.txt || true
+          # Telegram's reply holds no secrets: show it so a message that never
+          # arrives can be explained from the log.
+          echo "Telegram HTTP status: $(cat telegram-status.txt)"
+          jq -c '{ok, error_code, description, message_id: .result.message_id}' \
+            telegram-response.json 2>/dev/null || cat telegram-response.json
+          jq -e '.ok == true' telegram-response.json > /dev/null
 
   # Sends the new Windows installer to the Windows Package Manager, so
   # `winget upgrade` finds it. Needs the WINGET_TOKEN secret (a classic token
