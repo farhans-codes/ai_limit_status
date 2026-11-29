@@ -9,6 +9,7 @@ class ProviderUsageModel extends ProviderUsage {
     required super.fetchedAt,
     super.isStale,
     super.connectionIssue,
+    super.source,
   });
 
   ProviderUsageModel asStale() {
@@ -20,6 +21,7 @@ class ProviderUsageModel extends ProviderUsage {
       fetchedAt: fetchedAt,
       isStale: true,
       connectionIssue: connectionIssue,
+      source: source,
     );
   }
 

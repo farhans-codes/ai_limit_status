@@ -47,7 +47,14 @@ class AppStrings {
       'Install the provider CLI to read live subscription usage.';
   String get notSignedInMessage =>
       'Sign in to the provider CLI to read live subscription usage.';
-  String get appNotRunningMessage => 'Open Antigravity to read live usage.';
+  String get appNotRunningMessage =>
+      'Open Antigravity or the Antigravity IDE to read live usage.';
+  String get antigravityNotAnsweringMessage =>
+      'Antigravity is open but did not answer. It may still be starting, '
+      'or you may need to sign in to it.';
+  String get usageFromDesktopApp => 'from the app';
+  String get usageFromIde => 'from the IDE';
+  String get usageFromCommandLine => 'from the agy command line';
   String get openAntigravity => 'Open Antigravity';
   String get limitNotStarted => 'Not used yet';
   String groupedLimit(String group, String limit) => '$group: $limit';
