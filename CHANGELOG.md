@@ -4,6 +4,20 @@ All notable changes to AI Limit Status are documented here.
 
 The project follows Semantic Versioning for public releases.
 
+## [1.2.0](https://github.com/farhans-codes/ai_limit_status/compare/v1.1.0...v1.2.0) (2026-11-29)
+
+
+### Added
+
+* **usage:** read Antigravity usage from the agy command-line tool ([c57ae2f](https://github.com/farhans-codes/ai_limit_status/commit/c57ae2f54a3d250baf2abe9fa9323b4d90a140dc))
+* **usage:** read Antigravity usage from the IDE ([0ff66c6](https://github.com/farhans-codes/ai_limit_status/commit/0ff66c6b9a521c16293e15959c2aed2415a7c8b5))
+* **usage:** show where Antigravity usage was read from ([4c31feb](https://github.com/farhans-codes/ai_limit_status/commit/4c31feb13ef297a28601825123d63530b02865f1))
+
+
+### Fixed
+
+* **usage:** find Antigravity wherever it is installed ([4a1339e](https://github.com/farhans-codes/ai_limit_status/commit/4a1339e2b07ca80cdef86357e13d26131c6a082d))
+
 ## [1.1.0](https://github.com/farhans-codes/ai_limit_status/compare/v1.0.1...v1.1.0) (2026-11-26)
 
 
