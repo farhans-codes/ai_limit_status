@@ -6,8 +6,8 @@ Scope: two Windows bug reports against v0.7.0 (`8bb7719`).
 2. Left-clicking the taskbar indicators does not open the details popup.
 
 The analysis below is from reading the current source, the `window_manager 0.5.2`
-/ `screen_retriever_windows 0.2.2` plugin sources, and CodexBar's Claude
-provider implementation (`Sources/CodexBarCore/Providers/Claude`).
+/ `screen_retriever_windows 0.2.2` plugin sources, and the Claude
+provider of an existing open-source usage monitor.
 
 ---
 
@@ -67,10 +67,9 @@ used:
 
 | C | The app never refreshes the Claude OAuth token. It relies on the user running `claude` so the CLI rewrites `.credentials.json`. Claude Code access tokens are short-lived (hours). | A Windows user who does not run the CLI every day gets `401` -> "unavailable" -> stale/`—`. |
 
-### 1.3 How CodexBar handles the same cases (reference)
+### 1.3 How an existing usage monitor handles the same cases (reference)
 
-From `ClaudeSourcePlanner.swift` / `ClaudeOAuthCredentials.swift` /
-`ClaudeWebAPIFetcher.swift`:
+From its Claude source planner, OAuth credentials, and web fetcher:
 
 * Source order in auto mode: **OAuth -> CLI (PTY `/usage`) -> Web cookies**.
   Each source is tried only if plausibly available, and errors fall through.
@@ -93,7 +92,7 @@ From `ClaudeSourcePlanner.swift` / `ClaudeOAuthCredentials.swift` /
   `grant_type=refresh_token&refresh_token=...&client_id=9d1c250a-e61b-44d9-88ed-5944d1962f5e`;
   response `{access_token, refresh_token?, expires_in}`;
   `invalid_grant` = terminal (sign in again), other 400/401 = back off.
-  CodexBar only refreshes credentials it owns; for CLI-owned credentials on
+  It only refreshes credentials it owns; for CLI-owned credentials on
   macOS it "delegates" by launching `claude /status` in a PTY so the CLI
   refreshes its own keychain item. On Windows there is no keychain, the file is
   authoritative, so a direct refresh + write-back (exactly what this project
@@ -111,9 +110,9 @@ From `ClaudeSourcePlanner.swift` / `ClaudeOAuthCredentials.swift` /
   (`claude auth status --json` -> `{"loggedIn": false}`) are distinct states and
   both are *shown*, never hidden.
 
-Windows ports of CodexBar and what they do for the browser session:
+Two Windows usage monitors and what they do for the browser session:
 
-* Win-CodexBar (Rust/egui) and CodexBar-Win (Python): read Chrome/Edge/Brave
+* A Rust/egui app and a Python app: read Chrome/Edge/Brave
   cookie DBs and decrypt with DPAPI + AES-GCM, with a manual "paste cookie"
   escape hatch. Note: Chrome/Edge 127+ use **App-Bound Encryption** (`v20`
   cookies) which cannot be decrypted from a normal user process, so this route
@@ -172,7 +171,7 @@ present on every Windows 11 machine and most Windows 10 machines:
   "Load unpacked" step is one click away. Longer term, publish the extension
   to the Chrome Web Store and pin the ID (`hiegdhoebaalcbjijlfbcdkdfokennap`).
 * Advanced escape hatch (Settings -> Advanced): paste a `sessionKey` or a
-  `claude setup-token` OAuth token. CodexBar and both Windows ports offer this;
+  `claude setup-token` OAuth token. Those monitors offer this;
   it costs almost nothing and unblocks users on locked-down machines.
 
 **Step 3 — Windows OAuth token refresh (mirror the Codex reader).**
@@ -363,12 +362,6 @@ case WM_LBUTTONUP: {
 
 ## References
 
-* CodexBar (macOS, Swift): https://github.com/steipete/codexbar —
-  `Sources/CodexBarCore/Providers/Claude/*`, `docs/claude.md`
-* Win-CodexBar (Rust/egui, DPAPI cookie extraction, manual cookie input):
-  https://github.com/FrankOdey/Win-CodexBar
-* CodexBar-Win (Python/customtkinter, CLI PTY -> OAuth file -> browser cookies):
-  https://github.com/babakarto/CodexBar-Win
 * window_manager 0.5.2 Windows implementation (`Show()` uses
   `ShowWindowAsync`; `WM_NCACTIVATE` drives focus/blur; `WM_NCHITTEST` returns
   `HTNOWHERE` when not resizable): https://pub.dev/packages/window_manager
