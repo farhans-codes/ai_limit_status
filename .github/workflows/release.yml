@@ -235,6 +235,38 @@ jobs:
             --data @- \
             "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage"
 
+  # Sends the new Windows installer to the Windows Package Manager, so
+  # `winget upgrade` finds it. Needs the WINGET_TOKEN secret (a classic token
+  # with public_repo) and a fork of microsoft/winget-pkgs; skipped without it.
+  winget:
+    needs: [release-please, publish]
+    runs-on: windows-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - name: Check for the winget token
+        id: token
+        shell: bash
+        env:
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          if [ -z "$WINGET_TOKEN" ]; then
+            echo "WINGET_TOKEN is not set; skipping." >&2
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open a pull request at winget-pkgs
+        if: steps.token.outputs.present == 'true'
+        uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
+        with:
+          identifier: FarhansCodes.AILimitStatus
+          installers-regex: 'Windows-x64-Setup\.exe$'
+          release-tag: ${{ needs.release-please.outputs.tag }}
+          token: ${{ secrets.WINGET_TOKEN }}
+
   # The release bumped the version and changelog on main; bring them back to
   # develop so the two branches do not drift apart.
   sync-develop:
