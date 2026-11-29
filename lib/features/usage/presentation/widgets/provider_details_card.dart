@@ -180,10 +180,7 @@ class ProviderDetailsCard extends StatelessWidget {
                         ]
                       else
                         _DisconnectedMessage(
-                          message: _connectionMessage(
-                            l10n,
-                            usage.connectionIssue,
-                          ),
+                          message: _connectionMessage(l10n, usage),
                           primaryLabel: _primarySetupLabel(
                             l10n,
                             usage.connectionIssue,
@@ -216,7 +213,7 @@ class ProviderDetailsCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 5),
                           Text(
-                            _lastUpdatedLabel(l10n, usage.fetchedAt),
+                            _lastUpdatedLabel(l10n, usage),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -692,12 +689,18 @@ String _resetCountdown(AppStrings l10n, Duration remaining) {
   );
 }
 
-String _lastUpdatedLabel(AppStrings l10n, DateTime fetchedAt) {
-  final elapsed = DateTime.now().difference(fetchedAt);
-  if (elapsed.inMinutes < 1) {
-    return l10n.lastUpdatedNow;
-  }
-  return l10n.lastUpdatedMinutes(elapsed.inMinutes);
+String _lastUpdatedLabel(AppStrings l10n, ProviderUsage usage) {
+  final elapsed = DateTime.now().difference(usage.fetchedAt);
+  final updated = elapsed.inMinutes < 1
+      ? l10n.lastUpdatedNow
+      : l10n.lastUpdatedMinutes(elapsed.inMinutes);
+  final source = switch (usage.source) {
+    UsageSource.desktopApp => l10n.usageFromDesktopApp,
+    UsageSource.ide => l10n.usageFromIde,
+    UsageSource.commandLine => l10n.usageFromCommandLine,
+    null => null,
+  };
+  return source == null ? updated : '$updated $source';
 }
 
 String _limitLabel(AppStrings l10n, UsageLimitType type) {
@@ -710,8 +713,12 @@ String _limitLabel(AppStrings l10n, UsageLimitType type) {
   };
 }
 
-String _connectionMessage(AppStrings l10n, UsageConnectionIssue? issue) {
-  return switch (issue) {
+String _connectionMessage(AppStrings l10n, ProviderUsage usage) {
+  if (usage.provider == UsageProvider.antigravity &&
+      usage.connectionIssue == UsageConnectionIssue.unavailable) {
+    return l10n.antigravityNotAnsweringMessage;
+  }
+  return switch (usage.connectionIssue) {
     UsageConnectionIssue.cliNotFound => l10n.cliNotFoundMessage,
     UsageConnectionIssue.notSignedIn => l10n.notSignedInMessage,
     UsageConnectionIssue.appNotRunning => l10n.appNotRunningMessage,

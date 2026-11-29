@@ -38,7 +38,10 @@ class AntigravityUsageReader implements ProviderUsageReader {
       for (final port in await _listeningPorts(server.pid)) {
         final limits = await _readLimits(port, server.csrfToken);
         if (limits != null && limits.isNotEmpty) {
-          return _connected(limits);
+          return _connected(
+            limits,
+            server.isIde ? UsageSource.ide : UsageSource.desktopApp,
+          );
         }
       }
     }
@@ -46,7 +49,7 @@ class AntigravityUsageReader implements ProviderUsageReader {
     // needs neither the app nor the IDE.
     final cliLimits = await AntigravityCliUsage.read();
     if (cliLimits != null) {
-      return _connected(cliLimits);
+      return _connected(cliLimits, UsageSource.commandLine);
     }
     if (servers.isNotEmpty) {
       // The app is open but did not answer: still starting, or signed out.
@@ -59,13 +62,17 @@ class AntigravityUsageReader implements ProviderUsageReader {
     );
   }
 
-  static ProviderUsageModel _connected(List<UsageLimit> limits) {
+  static ProviderUsageModel _connected(
+    List<UsageLimit> limits,
+    UsageSource source,
+  ) {
     return ProviderUsageModel(
       provider: UsageProvider.antigravity,
       limits: limits,
       isConnected: true,
       isInstalled: true,
       fetchedAt: DateTime.now(),
+      source: source,
     );
   }
 
@@ -132,7 +139,8 @@ class AntigravityUsageReader implements ProviderUsageReader {
   static final _agyExecutable = RegExp(r'(^|[/\\])agy(\.exe)?(\s|$)');
 
   /// Running Antigravity servers, the standalone app before the IDE.
-  Future<List<({int pid, String csrfToken})>> _languageServers() async {
+  Future<List<({int pid, String csrfToken, bool isIde})>>
+  _languageServers() async {
     final lines = Platform.isWindows
         ? await _run('powershell.exe', const [
             '-NoProfile',
@@ -175,8 +183,7 @@ class AntigravityUsageReader implements ProviderUsageReader {
     return [
       for (final ide in [false, true])
         for (final server in servers)
-          if (server.isIde == ide)
-            (pid: server.pid, csrfToken: server.csrfToken),
+          if (server.isIde == ide) server,
     ];
   }
 
