@@ -693,7 +693,7 @@ String _lastUpdatedLabel(AppStrings l10n, ProviderUsage usage) {
   final elapsed = DateTime.now().difference(usage.fetchedAt);
   final updated = elapsed.inMinutes < 1
       ? l10n.lastUpdatedNow
-      : l10n.lastUpdatedMinutes(elapsed.inMinutes);
+      : l10n.lastUpdatedAgo(_elapsedLabel(elapsed));
   final source = switch (usage.source) {
     UsageSource.desktopApp => l10n.usageFromDesktopApp,
     UsageSource.ide => l10n.usageFromIde,
@@ -701,6 +701,28 @@ String _lastUpdatedLabel(AppStrings l10n, ProviderUsage usage) {
     null => null,
   };
   return source == null ? updated : '$updated $source';
+}
+
+/// The largest unit that has passed and the one right below it, which is
+/// left out when it is zero: `45m`, `1h 5m`, `1d 2h`, `1mo 1d`. Smaller
+/// units are never shown, so 1 day 0 hours 24 minutes reads `1d`. A month
+/// is 30 days.
+String _elapsedLabel(Duration elapsed) {
+  String pair(int major, String majorUnit, int minor, String minorUnit) =>
+      minor == 0 ? '$major$majorUnit' : '$major$majorUnit $minor$minorUnit';
+  final minutes = elapsed.inMinutes;
+  final hours = elapsed.inHours;
+  final days = elapsed.inDays;
+  if (days >= 30) {
+    return pair(days ~/ 30, 'mo', days % 30, 'd');
+  }
+  if (days >= 1) {
+    return pair(days, 'd', hours % 24, 'h');
+  }
+  if (hours >= 1) {
+    return pair(hours, 'h', minutes % 60, 'm');
+  }
+  return '${minutes}m';
 }
 
 String _limitLabel(AppStrings l10n, UsageLimitType type) {
