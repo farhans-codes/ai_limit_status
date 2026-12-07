@@ -464,6 +464,13 @@ class ClaudeUsageReader implements ProviderUsageReader {
       AppLog.log('claude: OAuth token lacks $_requiredScope scope');
       throw const UsageReadException(UsageConnectionIssue.notSignedIn);
     }
+    if (current.isExpiredForGood) {
+      // Claude Code drops the refresh token once its sign-in is rejected, yet
+      // `auth status` still says logged in. No retry can recover from this, so
+      // ask for a new sign-in instead of showing the cached snapshot.
+      AppLog.log('claude: OAuth token expired and has no refresh token');
+      throw const UsageReadException(UsageConnectionIssue.notSignedIn);
+    }
     if (current.isExpiringWithin(_refreshLeeway)) {
       // A file-backed token this app can rotate itself; anything else (the
       // macOS keychain, the Windows secure store) only the CLI can rotate.
@@ -471,6 +478,12 @@ class ClaudeUsageReader implements ProviderUsageReader {
           await _refreshCredentials(current) ??
           await _refreshViaCli(current) ??
           current;
+      // The CLI may have just dropped a rejected refresh token.
+      final latest = await _readCredentials();
+      if (latest != null && latest.isExpiredForGood) {
+        AppLog.log('claude: the stored sign-in can no longer be refreshed');
+        throw const UsageReadException(UsageConnectionIssue.notSignedIn);
+      }
     }
     try {
       return await _fetchUsage(current);
@@ -1170,6 +1183,14 @@ class _ClaudeCredentials {
   /// The file that may be rewritten after a refresh; `null` for keychain or
   /// read-only sources.
   final File? writableFile;
+
+  /// The access token is past its expiry and nothing is left to renew it with.
+  bool get isExpiredForGood {
+    final expiry = expiresAt;
+    return refreshToken == null &&
+        expiry != null &&
+        DateTime.now().isAfter(expiry);
+  }
 
   bool isExpiringWithin(Duration leeway) {
     final expiry = expiresAt;
