@@ -201,25 +201,28 @@ class ProviderDetailsCard extends StatelessWidget {
                           onCheckAgain: onCheckAgain,
                           isSetupInProgress: isSetupInProgress,
                         ),
-                      const SizedBox(height: 12),
-                      const _GlassDivider(),
-                      const SizedBox(height: 9),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.schedule_rounded,
-                            size: 13,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            _lastUpdatedLabel(l10n, usage),
-                            style: theme.textTheme.bodySmall?.copyWith(
+                      // Without usage there is nothing that was updated.
+                      if (usage.isConnected) ...[
+                        const SizedBox(height: 12),
+                        const _GlassDivider(),
+                        const SizedBox(height: 9),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.schedule_rounded,
+                              size: 13,
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
-                          ),
-                        ],
-                      ),
+                            const SizedBox(width: 5),
+                            Text(
+                              _lastUpdatedLabel(l10n, usage),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
