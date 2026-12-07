@@ -233,7 +233,8 @@ detects common native, Homebrew, npm, and application-bundled CLI locations.
 
 Antigravity needs no setup: open the Antigravity app (or Antigravity IDE) and
 its limits appear. They are read from the app's own local server on this
-computer, so the last reading is shown as cached while the app is closed.
+computer, so the last reading is shown as cached for up to 30 minutes after
+the app is closed, then hidden until new data arrives.
 Antigravity gets no card on computers where it is not installed.
 
 AI Limit Status does not ask users to paste an API key into the app.

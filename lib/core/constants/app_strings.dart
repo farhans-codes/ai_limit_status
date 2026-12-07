@@ -59,7 +59,8 @@ class AppStrings {
   String get limitNotStarted => 'Not used yet';
   String groupedLimit(String group, String limit) => '$group: $limit';
   String get providerUnavailableMessage =>
-      'Live usage is temporarily unavailable.';
+      'Live usage could not be read. Old numbers are hidden because they may '
+      'be wrong. New data will appear here automatically.';
   String get browserSessionExpiredMessage =>
       'Your claude.ai browser session was rejected. Sign in to claude.ai '
       'again, or sign in to the Claude CLI.';
