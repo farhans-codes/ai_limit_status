@@ -5,10 +5,12 @@ name: Notify Telegram
 # stars the project, a pull request or issue is opened or closed, or someone
 # reviews or comments.
 #
-# The job checks out no code and has no permissions. Every event except
-# reviews uses this file from the default branch. Reviews use the pull
-# request's copy, and GitHub gives pull requests from forks no secrets, so
-# reviews on those send nothing and the bot token stays out of reach.
+# The job checks out no code and has no permissions. Pull requests and
+# reviews use the pull request's copy of this file; every other event uses
+# the default branch's. GitHub gives pull requests from forks no secrets, so
+# those send nothing and the bot token stays out of reach. (GitHub blocks
+# pull_request_target in public repositories by default since 2026-12-02,
+# which is why pull requests use pull_request here.)
 on:
   workflow_run:
     workflows:
@@ -22,7 +24,7 @@ on:
   fork:
   watch:
     types: [started]
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, closed]
   issues:
     types: [opened, reopened, closed]
@@ -189,7 +191,7 @@ jobs:
               note="$(pick "😊 Somebody likes what you built." "🥳 Fame, one star at a time." "💫 Shine on.")"
               button1="👤 View profile"; url1="https://github.com/$ACTOR" ;;
 
-            pull_request_target)
+            pull_request)
               case "$ACTION:$PR_MERGED" in
                 closed:true)
                   headline="🎊 <b>Pull request merged</b> 🔀✅"
