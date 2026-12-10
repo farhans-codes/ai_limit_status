@@ -4,6 +4,21 @@ All notable changes to AI Limit Status are documented here.
 
 The project follows Semantic Versioning for public releases.
 
+## [1.3.0](https://github.com/farhans-codes/ai_limit_status/compare/v1.2.0...v1.3.0) (2026-12-10)
+
+
+### Added
+
+* **release:** publish the Windows installer to winget ([0247975](https://github.com/farhans-codes/ai_limit_status/commit/0247975b6bb29a79b3df47f0003db16d77bfb46d))
+* **release:** publish the Windows installer to winget ([8db0c7e](https://github.com/farhans-codes/ai_limit_status/commit/8db0c7eb62e27d555f6f882978c529f6668f21ee))
+
+
+### Fixed
+
+* **claude:** ask for sign-in when the stored token can no longer be refreshed ([2607622](https://github.com/farhans-codes/ai_limit_status/commit/2607622ca008d0ec6243618f12994c339f4797f2))
+* **usage:** hide cached usage older than 30 minutes ([696c61c](https://github.com/farhans-codes/ai_limit_status/commit/696c61cd7e7d36dc8053c4c4a5d5e6b773069a70))
+* **usage:** stop showing outdated usage as current ([3bab4cf](https://github.com/farhans-codes/ai_limit_status/commit/3bab4cf691dcc1eff9b22342448de0b376b5c6a5))
+
 ## [1.2.0](https://github.com/farhans-codes/ai_limit_status/compare/v1.1.0...v1.2.0) (2026-11-29)
 
 
