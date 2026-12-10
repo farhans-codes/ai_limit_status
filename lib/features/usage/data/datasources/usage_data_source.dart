@@ -28,7 +28,9 @@ class LiveUsageDataSource implements UsageDataSource {
   /// people who do not use them are not asked to set them up.
   static const _hiddenUntilInstalled = {UsageProvider.antigravity};
 
-  static const _maximumCachedUsageAge = Duration(hours: 24);
+  /// Usage keeps moving while live reads fail, so an older snapshot is hidden
+  /// and the card explains the problem until new data arrives.
+  static const _maximumCachedUsageAge = Duration(minutes: 30);
 
   final Map<UsageProvider, ProviderUsageReader> _readers;
   final UsageCacheStore _cacheStore;

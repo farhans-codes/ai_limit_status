@@ -194,7 +194,7 @@ The project follows Semantic Versioning for public releases.
 
 - Read Codex usage from the CLI's stored sign-in (`auth.json`) through the
   provider usage endpoint first, refreshing tokens shortly before they expire,
-  and keep the `codex app-server` probe as a fallback with CodexBar's
+  and keep the `codex app-server` probe as a fallback with
   read-only, non-interactive launch arguments.
 
 ### Fixed
