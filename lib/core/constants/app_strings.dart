@@ -33,7 +33,7 @@ class AppStrings {
   String resetWithDateAndTime(String countdown, String day, String time) =>
       '$countdown · $day at $time';
   String get lastUpdatedNow => 'Updated just now';
-  String lastUpdatedMinutes(int minutes) => 'Updated ${minutes}m ago';
+  String lastUpdatedAgo(String elapsed) => 'Updated $elapsed ago';
   String get refresh => 'Refresh';
   String get retry => 'Retry';
   String get loadingUsage => 'Loading usage…';
