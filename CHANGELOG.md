@@ -4,6 +4,20 @@ All notable changes to AI Limit Status are documented here.
 
 The project follows Semantic Versioning for public releases.
 
+## [1.4.0](https://github.com/farhans-codes/ai_limit_status/compare/v1.3.0...v1.4.0) (2026-12-27)
+
+
+### Added
+
+* **usage:** choose which Antigravity group the status shortcut shows ([89963f8](https://github.com/farhans-codes/ai_limit_status/commit/89963f82b563811b087fae8d70a8df70725286fc))
+* **usage:** choose which Antigravity group the status shortcut shows ([2c86343](https://github.com/farhans-codes/ai_limit_status/commit/2c8634378cba9c54551f302c3f354f46678e849e))
+* **usage:** make the Antigravity group choice a labelled switch ([8fe1e9d](https://github.com/farhans-codes/ai_limit_status/commit/8fe1e9dd77c939c22879b3bbf02236f72e334e92))
+
+
+### Fixed
+
+* **ci:** update flutter-action so Windows builds can unpack Flutter ([3789115](https://github.com/farhans-codes/ai_limit_status/commit/3789115b75e3ac73ce4b22b16980cfed99e323ae))
+
 ## [1.3.0](https://github.com/farhans-codes/ai_limit_status/compare/v1.2.0...v1.3.0) (2026-12-10)
 
 
