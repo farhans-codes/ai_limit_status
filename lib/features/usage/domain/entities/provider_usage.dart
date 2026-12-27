@@ -66,6 +66,10 @@ class ProviderUsage {
     this.source,
   });
 
+  /// Antigravity's own model group, shown in the status shortcut until the
+  /// user chooses another one.
+  static const defaultStatusGroupId = 'gemini';
+
   final UsageProvider provider;
   final List<UsageLimit> limits;
   final bool isConnected;
@@ -87,12 +91,27 @@ class ProviderUsage {
     return null;
   }
 
-  int? get mostUrgentRemaining {
-    if (limits.isEmpty) {
+  /// The model group the status shortcut shows: [preferred] when it was
+  /// reported, otherwise Gemini. `null` when neither was reported.
+  String? statusGroupId(String? preferred) {
+    for (final groupId in [preferred, defaultStatusGroupId]) {
+      if (groupId != null && limits.any((limit) => limit.groupId == groupId)) {
+        return groupId;
+      }
+    }
+    return null;
+  }
+
+  /// The lowest remaining percentage, within [groupId] when it is given.
+  int? mostUrgentRemaining({String? groupId}) {
+    final candidates = limits.where(
+      (limit) => groupId == null || limit.groupId == groupId,
+    );
+    if (candidates.isEmpty) {
       return null;
     }
 
-    return limits
+    return candidates
         .map((limit) => limit.remainingPercent)
         .reduce((current, next) => current < next ? current : next);
   }

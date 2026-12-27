@@ -5,6 +5,7 @@ import 'package:ai_limit_status/features/settings/domain/entities/desktop_settin
 import 'package:ai_limit_status/features/usage/domain/entities/provider_usage.dart';
 import 'package:ai_limit_status/features/usage/presentation/provider_definition.dart';
 import 'package:ai_limit_status/features/usage/presentation/widgets/provider_icon.dart';
+import 'package:ai_limit_status/features/usage/presentation/widgets/status_group_selector.dart';
 import 'package:flutter/material.dart';
 
 class ProviderDetailsCard extends StatelessWidget {
@@ -18,6 +19,8 @@ class ProviderDetailsCard extends StatelessWidget {
     required this.onSignIn,
     required this.onOpenSetupGuide,
     required this.onCheckAgain,
+    this.statusGroupId,
+    this.onStatusGroupChanged,
     super.key,
   });
 
@@ -34,6 +37,12 @@ class ProviderDetailsCard extends StatelessWidget {
   final VoidCallback onSignIn;
   final VoidCallback onOpenSetupGuide;
   final VoidCallback onCheckAgain;
+
+  /// The model group whose percentage the status shortcut shows.
+  final String? statusGroupId;
+
+  /// `null` when there is no model group to choose for the status shortcut.
+  final ValueChanged<String>? onStatusGroupChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -150,6 +159,13 @@ class ProviderDetailsCard extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 14),
+                      if (onStatusGroupChanged case final onChanged?
+                          when usage.isConnected)
+                        StatusGroupSelector(
+                          usage: usage,
+                          selectedGroupId: statusGroupId,
+                          onChanged: onChanged,
+                        ),
                       if (usage.isConnected)
                         for (
                           var index = 0;

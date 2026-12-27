@@ -115,6 +115,8 @@ class UsagePage extends GetView<UsageController> {
                         final statusBarProviders = controller.statusBarProviders
                             .toSet();
                         final statusBarHasRoom = controller.statusBarHasRoom;
+                        final antigravityStatusGroupId =
+                            controller.antigravityStatusGroupId.value;
 
                         return Column(
                           mainAxisSize: MainAxisSize.min,
@@ -172,6 +174,19 @@ class UsagePage extends GetView<UsageController> {
                                             usage.provider,
                                             shown,
                                           )
+                                        : null,
+                                    statusGroupId: usage.statusGroupId(
+                                      antigravityStatusGroupId,
+                                    ),
+                                    // Choosing a group only matters while
+                                    // Antigravity is in the status shortcut.
+                                    onStatusGroupChanged:
+                                        usage.provider ==
+                                                UsageProvider.antigravity &&
+                                            statusBarProviders.contains(
+                                              usage.provider,
+                                            )
+                                        ? controller.setAntigravityStatusGroup
                                         : null,
                                     onInstall: () => controller.installProvider(
                                       usage.provider,
