@@ -82,6 +82,8 @@ or [download SHA-256 checksums](https://github.com/farhans-codes/ai_limit_status
   Claude/GPT model groups while the Antigravity app is open.
 - Lets users choose whether the Claude shortcut shows the overall weekly or Fable
   weekly limit.
+- Shows Antigravity's Gemini limits in the shortcut by default, with a choice on
+  its card to show the Claude/GPT group instead.
 - Keeps each provider's percentage visible in the macOS menu bar or side by
   side in the Windows taskbar. A pin on each provider card chooses which
   ones appear there, up to three at a time.

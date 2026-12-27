@@ -18,6 +18,8 @@ class ProviderDetailsCard extends StatelessWidget {
     required this.onSignIn,
     required this.onOpenSetupGuide,
     required this.onCheckAgain,
+    this.statusGroupId,
+    this.onStatusGroupChanged,
     super.key,
   });
 
@@ -34,6 +36,12 @@ class ProviderDetailsCard extends StatelessWidget {
   final VoidCallback onSignIn;
   final VoidCallback onOpenSetupGuide;
   final VoidCallback onCheckAgain;
+
+  /// The model group whose percentage the status shortcut shows.
+  final String? statusGroupId;
+
+  /// `null` when there is no model group to choose for the status shortcut.
+  final ValueChanged<String>? onStatusGroupChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -162,13 +170,37 @@ class ProviderDetailsCard extends StatelessWidget {
                               when index == 0 ||
                                   usage.limits[index - 1].groupId !=
                                       usage.limits[index].groupId) ...[
-                            Text(
-                              group,
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.2,
-                              ),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    group,
+                                    style: theme.textTheme.labelMedium
+                                        ?.copyWith(
+                                          color: theme
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.2,
+                                        ),
+                                  ),
+                                ),
+                                if ((
+                                      usage.limits[index].groupId,
+                                      onStatusGroupChanged,
+                                    )
+                                    case (
+                                      final groupId?,
+                                      final onChanged?,
+                                    )) ...[
+                                  const SizedBox(width: 8),
+                                  _StatusGroupChoice(
+                                    group: group,
+                                    selected: groupId == statusGroupId,
+                                    onSelected: () => onChanged(groupId),
+                                  ),
+                                ],
+                              ],
                             ),
                             const SizedBox(height: 8),
                           ],
@@ -285,6 +317,81 @@ class _StatusBarPin extends StatelessWidget {
               pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
               size: 15,
               color: color,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Chooses which model group's percentage the status shortcut shows.
+class _StatusGroupChoice extends StatelessWidget {
+  const _StatusGroupChoice({
+    required this.group,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String group;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppStrings.instance;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final color = selected ? colorScheme.primary : colorScheme.onSurfaceVariant;
+    final message = selected
+        ? l10n.statusGroupShown(group)
+        : l10n.showStatusGroup(group);
+
+    return Tooltip(
+      message: message,
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        inMutuallyExclusiveGroup: true,
+        checked: selected,
+        label: message,
+        excludeSemantics: true,
+        onTap: selected ? null : onSelected,
+        child: InkWell(
+          onTap: selected ? null : onSelected,
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+            decoration: BoxDecoration(
+              color: selected
+                  ? colorScheme.primary.withValues(alpha: 0.18)
+                  : null,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: selected
+                    ? colorScheme.primary.withValues(alpha: 0.45)
+                    : colorScheme.onSurface.withValues(alpha: 0.16),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  selected
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_off_rounded,
+                  size: 13,
+                  color: color,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  selected ? l10n.statusGroupSelected : l10n.statusGroupSelect,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

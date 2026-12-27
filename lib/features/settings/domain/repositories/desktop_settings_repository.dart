@@ -29,6 +29,14 @@ abstract interface class DesktopSettingsRepository {
     bool shown,
   );
 
+  /// The Antigravity model group chosen for the status shortcut, or `null`
+  /// until the user chooses one.
+  Future<String?> loadAntigravityStatusGroupId();
+
+  Future<DesktopSettingUpdateResult> setAntigravityStatusGroupId(
+    String groupId,
+  );
+
   Future<bool> canSendUsageWarnings();
 
   Future<void> completeOnboarding();

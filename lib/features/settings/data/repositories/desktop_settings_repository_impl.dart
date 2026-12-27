@@ -159,6 +159,24 @@ class DesktopSettingsRepositoryImpl implements DesktopSettingsRepository {
   }
 
   @override
+  Future<String?> loadAntigravityStatusGroupId() async {
+    return (await _store.read()).antigravityStatusGroupId;
+  }
+
+  @override
+  Future<DesktopSettingUpdateResult> setAntigravityStatusGroupId(
+    String groupId,
+  ) async {
+    try {
+      final stored = await _store.read();
+      await _store.write(stored.copyWith(antigravityStatusGroupId: groupId));
+      return DesktopSettingUpdateResult.succeeded;
+    } on Object {
+      return DesktopSettingUpdateResult.failed;
+    }
+  }
+
+  @override
   Future<void> completeOnboarding() async {
     final stored = await _store.read();
     await _store.write(stored.copyWith(onboardingCompleted: true));
