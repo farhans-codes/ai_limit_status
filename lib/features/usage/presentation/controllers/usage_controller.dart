@@ -49,6 +49,10 @@ class UsageController extends GetxController {
   /// Providers currently shown in the menu bar or taskbar status.
   final statusBarProviders = <UsageProvider>{}.obs;
 
+  /// The Antigravity model group the user chose for the status shortcut, or
+  /// `null` until they choose one.
+  final antigravityStatusGroupId = RxnString();
+
   Timer? _refreshTimer;
   final Map<UsageProvider, Timer> _connectionPollingTimers = {};
   StreamSubscription<ClaudeStatusLimitPreference>?
@@ -76,6 +80,16 @@ class UsageController extends GetxController {
     }
   }
 
+  Future<void> setAntigravityStatusGroup(String groupId) async {
+    final result = await _settingsRepository.setAntigravityStatusGroupId(
+      groupId,
+    );
+    if (result == DesktopSettingUpdateResult.succeeded) {
+      antigravityStatusGroupId.value = groupId;
+      await _updateTray();
+    }
+  }
+
   bool isSettingUp(UsageProvider provider) {
     return setupProviders.contains(provider);
   }
@@ -96,6 +110,8 @@ class UsageController extends GetxController {
         });
     _claudeStatusLimitPreference = await _settingsRepository
         .loadClaudeStatusLimitPreference();
+    antigravityStatusGroupId.value = await _settingsRepository
+        .loadAntigravityStatusGroupId();
     await _trayService.initialize(
       copy: TrayMenuCopy(
         openDashboard: l10n.openDashboard,
@@ -370,13 +386,18 @@ class UsageController extends GetxController {
           items.length == DesktopSettings.maxStatusBarProviders) {
         continue;
       }
-      // Claude shows the limit chosen in Settings; other providers show
-      // their most constrained limit.
+      // Claude shows the limit chosen in Settings and Antigravity the most
+      // constrained limit of the model group chosen on its card; other
+      // providers show their most constrained limit.
       final isClaude = usage.provider == UsageProvider.claude;
+      final groupId = usage.provider == UsageProvider.antigravity
+          ? usage.statusGroupId(antigravityStatusGroupId.value)
+          : null;
       final value = _compactValue(
         l10n,
         usage,
         preferredType: isClaude ? claudeLimitType : null,
+        groupId: groupId,
       );
       items.add((id: usage.provider.name, value: value));
       tooltipParts.add(
@@ -386,7 +407,7 @@ class UsageController extends GetxController {
                 value,
               )
             : l10n.singleProviderTrayTooltip(
-                usage.provider.definition.name,
+                _statusName(l10n, usage, groupId),
                 value,
               ),
       );
@@ -402,13 +423,26 @@ class UsageController extends GetxController {
     );
   }
 
+  /// The provider's name, with the model group its percentage belongs to.
+  String _statusName(AppStrings l10n, ProviderUsage usage, String? groupId) {
+    final name = usage.provider.definition.name;
+    if (groupId == null) {
+      return name;
+    }
+    final label = usage.limits
+        .firstWhere((limit) => limit.groupId == groupId)
+        .groupLabel;
+    return label == null ? name : l10n.groupedLimit(name, label);
+  }
+
   String _compactValue(
     AppStrings l10n,
     ProviderUsage usage, {
     UsageLimitType? preferredType,
+    String? groupId,
   }) {
     final remaining = preferredType == null
-        ? usage.mostUrgentRemaining
+        ? usage.mostUrgentRemaining(groupId: groupId)
         : usage.remainingFor(preferredType);
     return remaining == null
         ? l10n.notAvailableCompact

@@ -12,6 +12,7 @@ class StoredDesktopSettings {
     required this.claudeStatusLimitPreference,
     required this.hiddenProviders,
     this.statusBarHiddenProviders = const {},
+    this.antigravityStatusGroupId,
   });
 
   const StoredDesktopSettings.defaults()
@@ -20,7 +21,8 @@ class StoredDesktopSettings {
       onboardingCompleted = false,
       claudeStatusLimitPreference = ClaudeStatusLimitPreference.weekly,
       hiddenProviders = const {},
-      statusBarHiddenProviders = const {};
+      statusBarHiddenProviders = const {},
+      antigravityStatusGroupId = null;
 
   final bool notificationsEnabled;
   final bool notificationPreferenceConfigured;
@@ -35,6 +37,10 @@ class StoredDesktopSettings {
   /// and shown in the details window.
   final Set<UsageProvider> statusBarHiddenProviders;
 
+  /// The Antigravity model group shown in the menu bar or taskbar status, or
+  /// `null` until the user chooses one.
+  final String? antigravityStatusGroupId;
+
   Set<UsageProvider> get visibleProviders =>
       UsageProvider.values.toSet().difference(hiddenProviders);
 
@@ -45,6 +51,7 @@ class StoredDesktopSettings {
     ClaudeStatusLimitPreference? claudeStatusLimitPreference,
     Set<UsageProvider>? hiddenProviders,
     Set<UsageProvider>? statusBarHiddenProviders,
+    String? antigravityStatusGroupId,
   }) {
     return StoredDesktopSettings(
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
@@ -57,6 +64,8 @@ class StoredDesktopSettings {
       hiddenProviders: hiddenProviders ?? this.hiddenProviders,
       statusBarHiddenProviders:
           statusBarHiddenProviders ?? this.statusBarHiddenProviders,
+      antigravityStatusGroupId:
+          antigravityStatusGroupId ?? this.antigravityStatusGroupId,
     );
   }
 
@@ -70,6 +79,7 @@ class StoredDesktopSettings {
     'statusBarHiddenProviders':
         statusBarHiddenProviders.map((provider) => provider.name).toList()
           ..sort(),
+    'antigravityStatusGroupId': ?antigravityStatusGroupId,
   };
 }
 
@@ -96,6 +106,10 @@ class DesktopSettingsStore {
         statusBarHiddenProviders: _parseHiddenProviders(
           decoded['statusBarHiddenProviders'],
         ),
+        antigravityStatusGroupId: switch (decoded['antigravityStatusGroupId']) {
+          final String groupId => groupId,
+          _ => null,
+        },
       );
     } on Object {
       return const StoredDesktopSettings.defaults();
