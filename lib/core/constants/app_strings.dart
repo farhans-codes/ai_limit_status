@@ -117,12 +117,8 @@ class AppStrings {
   String get claudeFableShortcut => 'Fable weekly';
   String get showInStatusShortcut => 'Show in the menu bar or taskbar';
   String get hideFromStatusShortcut => 'Hide from the menu bar or taskbar';
-  String get statusGroupSelected => 'Shown in status bar';
-  String get statusGroupSelect => 'Show in status bar';
-  String statusGroupShown(String group) =>
-      'The menu bar or taskbar shows $group';
-  String showStatusGroup(String group) =>
-      'Show $group in the menu bar or taskbar';
+  String get menuBarShows => 'Menu bar shows';
+  String get taskbarShows => 'Taskbar shows';
   String statusShortcutFull(int maximum) =>
       'The status shortcut shows up to $maximum providers. Unpin one first.';
   String appVersion(String version) => 'Version $version';
